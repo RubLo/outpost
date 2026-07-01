@@ -61,7 +61,7 @@ artifact: shortlist.json
 quality_bar: { artifact_exists: true, min_items: 3 }
 ```
 
-## Ships with two real-tool capabilities (no mocks)
+## Ships with three real-tool capabilities (no mocks)
 
 | Capability | What it does | Tools it connects |
 |---|---|---|
