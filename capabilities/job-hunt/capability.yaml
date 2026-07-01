@@ -1,0 +1,9 @@
+name: job-hunt
+description: Find and shortlist real, current job openings that match a candidate profile.
+allowed_tools: [Bash, Read, Write, WebSearch, WebFetch]
+model: sonnet
+max_budget_usd: 2.0
+artifact: shortlist.json
+quality_bar:
+  artifact_exists: true
+  min_items: 3

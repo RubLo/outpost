@@ -1,0 +1,91 @@
+# outpost
+
+**Point Claude Code at a task and a set of tools — it does the rest.**
+
+`outpost` is a small, general **agent runtime**: it dispatches a task to a headless
+[Claude Code](https://code.claude.com) agent, streams what the agent does, and checks the
+result against a quality bar. The agent learns the job from a short *skill* file and acts
+through real tools — no per-task orchestration code, no scripted procedure.
+
+The trip-generation POC this grew out of proved one thing: **Claude Code, run headless, is a
+capable task runtime if you give it the right environment.** outpost is that environment, made
+domain-agnostic — the same runtime plans a trip or runs a job search depending only on which
+*capability* you point it at.
+
+> Heavily inspired by **[paperclip.ai](https://paperclip.ai)** — its control-plane model
+> (dispatch tasks to agents, watch an event stream, keep humans in the loop, govern the run) is
+> the lineage here. outpost is a small, self-hostable take on that idea built on Claude Code.
+
+---
+
+## How it works
+
+```mermaid
+flowchart LR
+    IN["task input<br/>(INPUT.md)"] --> RT
+    CAP["capability<br/>skill · tools · quality bar"] --> RT
+    RT["outpost runtime"] -->|"spawns headless"| CC(("Claude Code<br/>agent"))
+    CC <-->|"real tools<br/>web · files · shell"| WORLD["the world"]
+    CC -->|"stream-json events"| RT
+    CC -->|"writes"| ART["artifact<br/>(shortlist.json …)"]
+    ART --> QB{"quality bar"}
+    QB -->|pass| DONE["✅ done"]
+    QB -->|miss| ESC["escalate model,<br/>run once more"]
+    ESC --> CC
+```
+
+The agent's **decisions are its own** — how to search, what to trust, how to rank. The skill
+file teaches the *contract and the tools*, never the procedure. Tool calls hit the real world.
+
+## A capability is just a folder
+
+No code to add a new one — drop a folder in `capabilities/`:
+
+```
+capabilities/job-hunt/
+├── capability.yaml     # allowed tools, model, budget, artifact, quality bar
+└── SKILL.md            # teaches the agent its task + output contract
+```
+
+```yaml
+# capability.yaml
+name: job-hunt
+allowed_tools: [Bash, Read, Write, WebSearch, WebFetch]
+model: sonnet
+max_budget_usd: 2.0
+artifact: shortlist.json
+quality_bar: { artifact_exists: true, min_items: 3 }
+```
+
+## Ships with two real-tool capabilities (no mocks)
+
+| Capability | What it does |
+|---|---|
+| **job-hunt** | Given a candidate profile, searches the real web and produces a ranked shortlist of *currently-open* roles with a fit rationale for each. |
+| **trip-planner** | Given a destination and constraints, researches real logistics and builds a day-by-day itinerary grounded in sources it actually fetched. |
+
+## Run it
+
+```bash
+pip install -e .
+outpost list
+outpost run job-hunt   --input examples/criteria.md
+outpost run trip-planner --input examples/trip.md
+```
+
+You'll see the agent's reasoning and tool calls stream live; the artifact lands in
+`runs/<session>/`. Requires the `claude` CLI on your PATH and web tools enabled.
+
+## Design notes
+
+- **Trimmed preamble.** The agent spawns without user settings or MCP servers — a clean, cheap
+  context scoped to the task ([`spawner.py`](./src/outpost/spawner.py)).
+- **Quality bar + escalation.** A cheap model runs first; if the artifact misses the bar, outpost
+  escalates to a stronger model once ([`runtime.py`](./src/outpost/runtime.py)). The bar is the
+  only non-trivial logic and it's [unit-tested](./tests/test_quality_bar.py).
+- **Evidence, not vibes.** Capabilities ask the agent to write a `ledger.md` of non-obvious calls
+  alongside the artifact, so a run is auditable.
+
+---
+
+*By [Ruben Tugnolo](https://www.linkedin.com/in/ruben-tugnolo-0a9696153). Inspired by paperclip.ai.*

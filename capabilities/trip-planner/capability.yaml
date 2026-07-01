@@ -1,0 +1,9 @@
+name: trip-planner
+description: Research a destination with real web sources and build a day-by-day itinerary.
+allowed_tools: [Bash, Read, Write, WebSearch, WebFetch]
+model: sonnet
+max_budget_usd: 2.0
+artifact: itinerary.json
+quality_bar:
+  artifact_exists: true
+  min_items: 2
