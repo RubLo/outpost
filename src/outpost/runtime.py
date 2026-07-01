@@ -25,6 +25,7 @@ async def run(
     input_text: str,
     workroot: Path,
     escalate: bool = True,
+    _session_exists: bool = False,
 ) -> tuple[bool, str]:
     """Run the capability. Returns (met_quality_bar, reason)."""
     workdir = workroot / session_id
@@ -32,7 +33,8 @@ async def run(
     shutil.copy(capability.skill_path, workdir / "SKILL.md")
     (workdir / "INPUT.md").write_text(input_text)
 
-    store.create(session_id, capability.name)
+    if not _session_exists:
+        store.create(session_id, capability.name)
     launch = (
         f"Begin. Read SKILL.md for your task and output contract, and INPUT.md for this "
         f"request. Produce {capability.artifact} in this directory when done."

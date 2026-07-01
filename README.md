@@ -85,6 +85,40 @@ outpost run trip-planner --input examples/trip.md
 You'll see the agent's reasoning and tool calls stream live; the artifact lands in
 `runs/<session>/`. Requires the `claude` CLI on your PATH and web tools enabled.
 
+## Or trigger it on demand (HTTP)
+
+The CLI is for you; the service is for *everything else* — a webhook, a cron job, a Slack
+command, or another agent can wake a capability and watch it run.
+
+```bash
+pip install -e '.[serve]'
+outpost serve                       # POST /run/{cap}, GET /events/{session} (SSE)
+```
+
+```mermaid
+sequenceDiagram
+    participant T as trigger<br/>(webhook · cron · Slack · you)
+    participant O as outpost
+    participant CC as Claude Code agent
+    T->>O: POST /run/job-hunt {input}
+    O-->>T: { session_id }
+    O->>CC: wake a session (goal + tools)
+    T->>O: GET /events/{session}  (SSE)
+    loop live
+        CC-->>O: reasoning + tool calls
+        O-->>T: streamed events
+    end
+    CC->>O: artifact written
+    O->>O: quality-gate (escalate if needed)
+    O-->>T: spawn.exit
+```
+
+On-demand awakening, a watchable stream, a goal, real tools, a graded result.
+
+## Read more
+
+- [Claude Code is a task runtime — not just a pair programmer](./docs/claude-code-as-a-runtime.md) — the thinking behind outpost.
+
 ## Design notes
 
 - **Trimmed preamble.** The agent spawns without user settings or MCP servers — a clean, cheap

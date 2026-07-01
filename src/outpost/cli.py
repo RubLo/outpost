@@ -72,11 +72,18 @@ def main() -> None:
     r.add_argument("capability")
     r.add_argument("--input", required=True, help="path to the task input (markdown/text)")
     r.add_argument("--model", default=None, help="override the capability's model")
+    s = sub.add_parser("serve", help="run the HTTP trigger service")
+    s.add_argument("--host", default="127.0.0.1")
+    s.add_argument("--port", type=int, default=8000)
     args = ap.parse_args()
 
     if args.cmd == "list":
         for name, folder in _capabilities().items():
             print(f"{name:16} {Capability.load(folder).description}")
+        return
+    if args.cmd == "serve":
+        import uvicorn
+        uvicorn.run("outpost.server:app", host=args.host, port=args.port)
         return
     raise SystemExit(asyncio.run(_run(args.capability, args.input, args.model)))
 
