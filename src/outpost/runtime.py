@@ -41,7 +41,7 @@ async def run(
     await spawn(
         session_id=session_id, workdir=workdir, launch=launch,
         model=capability.model, allowed_tools=capability.allowed_tools,
-        max_budget_usd=capability.max_budget_usd,
+        max_budget_usd=capability.max_budget_usd, mcp_config=capability.mcp_config,
     )
     ok, reason = capability.quality_bar.check(workdir, capability.artifact)
     if ok or not escalate or capability.model == ESCALATION_MODEL:
@@ -53,7 +53,7 @@ async def run(
     await spawn(
         session_id=session_id, workdir=workdir, launch=launch,
         model=ESCALATION_MODEL, allowed_tools=capability.allowed_tools,
-        max_budget_usd=capability.max_budget_usd,
+        max_budget_usd=capability.max_budget_usd, mcp_config=capability.mcp_config,
     )
     ok, reason = capability.quality_bar.check(workdir, capability.artifact)
     store.require(session_id).status = "completed" if ok else "failed"

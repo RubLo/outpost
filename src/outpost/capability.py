@@ -49,6 +49,7 @@ class Capability:
     max_budget_usd: float = 2.0
     artifact: str = "output.json"
     quality_bar: QualityBar = field(default_factory=QualityBar)
+    mcp_config: str | None = None   # path to an MCP config → connect Slack/GitHub/etc. integrations
 
     @classmethod
     def load(cls, folder: Path) -> "Capability":
@@ -62,6 +63,7 @@ class Capability:
             model=spec.get("model", "sonnet"),
             max_budget_usd=float(spec.get("max_budget_usd", 2.0)),
             artifact=spec.get("artifact", "output.json"),
+            mcp_config=(str(folder / spec["mcp_config"]) if spec.get("mcp_config") else None),
             quality_bar=QualityBar(
                 artifact_exists=qb.get("artifact_exists", True),
                 min_items=int(qb.get("min_items", 0)),

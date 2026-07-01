@@ -2,15 +2,19 @@
 
 **Point Claude Code at a task and a set of tools — it does the rest.**
 
-`outpost` is a small, general **agent runtime**: it dispatches a task to a headless
-[Claude Code](https://code.claude.com) agent, streams what the agent does, and checks the
-result against a quality bar. The agent learns the job from a short *skill* file and acts
-through real tools — no per-task orchestration code, no scripted procedure.
+`outpost` is a small, general **agent runtime**: you wake it **on demand** with a goal, it
+dispatches a headless [Claude Code](https://code.claude.com) agent that **uses your tools to
+actually get the job done** — search the web, hit APIs, run commands, connect to integrations —
+streams what it does live, and checks the result against a quality bar.
 
-The trip-generation POC this grew out of proved one thing: **Claude Code, run headless, is a
-capable task runtime if you give it the right environment.** outpost is that environment, made
-domain-agnostic — the same runtime plans a trip or runs a job search depending only on which
-*capability* you point it at.
+**It's not just for coding.** Claude Code is a general worker, not only a pair-programmer. Point
+outpost at *any* goal-directed task — plan a trip, run a job search, triage a repo, automate a
+recurring chore — by dropping in a *capability*. The agent learns the job from a short skill
+file; there's no per-task orchestration code and no scripted procedure.
+
+The trip-generation POC this grew out of proved the core: **Claude Code, run headless, is a
+capable task runtime if you give it the right environment** — a goal, the right tools, and a bar
+to clear. outpost is that environment, made domain-agnostic and triggerable.
 
 > Heavily inspired by **[paperclip.ai](https://paperclip.ai)** — its control-plane model
 > (dispatch tasks to agents, watch an event stream, keep humans in the loop, govern the run) is
@@ -59,10 +63,15 @@ quality_bar: { artifact_exists: true, min_items: 3 }
 
 ## Ships with two real-tool capabilities (no mocks)
 
-| Capability | What it does |
-|---|---|
-| **job-hunt** | Given a candidate profile, searches the real web and produces a ranked shortlist of *currently-open* roles with a fit rationale for each. |
-| **trip-planner** | Given a destination and constraints, researches real logistics and builds a day-by-day itinerary grounded in sources it actually fetched. |
+| Capability | What it does | Tools it connects |
+|---|---|---|
+| **job-hunt** | Given a candidate profile, searches the real web and produces a ranked shortlist of *currently-open* roles with a fit rationale for each. | web |
+| **trip-planner** | Given a destination and constraints, researches real logistics and builds a day-by-day itinerary grounded in sources it actually fetched. | web |
+| **repo-triage** | Given a GitHub issue, investigates the *real* codebase via the `gh` CLI and writes an actionable, file-level fix plan. | GitHub (`gh`) |
+
+**Connect your own tools.** A capability can declare an MCP config (`mcp_config: mcp.json`) to
+wire in integrations — Slack, GitHub, a database, an internal API — or just use the shell to
+drive any CLI. The agent then *acts*, not just reports.
 
 ## Run it
 

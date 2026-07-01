@@ -31,6 +31,7 @@ def claude_cmd(
     allowed_tools: Sequence[str],
     max_budget_usd: float,
     effort: str | None = None,
+    mcp_config: str | None = None,
 ) -> list[str]:
     """Build the headless Claude Code invocation for one run."""
     cmd = [
@@ -40,7 +41,7 @@ def claude_cmd(
         "--output-format", "stream-json",
         "--verbose",
         "--append-system-prompt-file", str(workdir / "SKILL.md"),
-        "--tools", ",".join(allowed_tools),
+        "--tools", *allowed_tools,
         "--add-dir", str(workdir),
         "--dangerously-skip-permissions",
         "--max-budget-usd", f"{max_budget_usd:.2f}",
@@ -50,6 +51,8 @@ def claude_cmd(
         "--setting-sources", "project",
         "--exclude-dynamic-system-prompt-sections",
     ]
+    if mcp_config:
+        cmd.extend(["--mcp-config", mcp_config])   # connect this capability's integrations
     if effort:
         cmd.extend(["--effort", effort])
     cmd.append(launch)
@@ -65,6 +68,7 @@ async def spawn(
     allowed_tools: Sequence[str],
     max_budget_usd: float,
     effort: str | None = None,
+    mcp_config: str | None = None,
     env: dict[str, str] | None = None,
 ) -> int:
     """Run one agent pass. Streams events to the session store; returns exit code."""
@@ -77,6 +81,7 @@ async def spawn(
         *claude_cmd(
             workdir=workdir, launch=launch, model=model,
             allowed_tools=allowed_tools, max_budget_usd=max_budget_usd, effort=effort,
+            mcp_config=mcp_config,
         ),
         cwd=str(workdir),
         env=proc_env,
